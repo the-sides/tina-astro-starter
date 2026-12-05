@@ -12,13 +12,29 @@ interface Props { data: HeroBlock }
 
 const { data } = Astro.props;
 const actions = (data.actions ?? []).filter(a => a !== null);
+
+// Optional video: either fills the circle in place of the image, or plays
+// behind the whole hero. The image doubles as the poster while it loads.
+const videoSrc = data.video?.src || null;
+const bgVideo = !!videoSrc && data.video?.placement === 'background';
+const circleVideo = !!videoSrc && !bgVideo;
+const poster = data.image?.src || undefined;
 ---
-<Section class="relative overflow-hidden">
+<div class="relative isolate overflow-hidden">
+{bgVideo && (
+	<div data-tina-field={tinaField(data, 'video')} class="absolute inset-0">
+		<video data-hero-video src={videoSrc} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden="true" class="size-full object-cover"></video>
+		<div class="absolute inset-0 bg-background/70"></div>
+	</div>
+)}
+<Section class="relative overflow-hidden" background={bgVideo ? 'relative' : undefined}>
 	<Aurora />
 	{data.starfield !== false && <Starfield count={70} class="text-foreground/20" />}
 	<div class="relative text-center sm:mx-auto lg:mr-auto">
-		<div data-tina-field={tinaField(data, 'image')} class="mx-auto mb-6 size-56 md:size-72">
-			{data.image?.src
+		<div data-tina-field={tinaField(data, circleVideo ? 'video' : 'image')} class="mx-auto mb-6 size-56 md:size-72">
+			{circleVideo
+				? <video data-hero-video src={videoSrc} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden="true" class="size-full rounded-full object-cover"></video>
+				: data.image?.src
 				? <Image src={data.image.src} alt={data.image.alt ?? ''} width={576} height={576} sizes="(min-width: 768px) 288px, 224px" format="webp" quality={80} fetchpriority="high" loading="eager" decoding="async" class="size-full rounded-full object-cover" />
 				: ''}
 		</div>
@@ -38,3 +54,17 @@ const actions = (data.actions ?? []).filter(a => a !== null);
 		)}
 	</div>
 </Section>
+</div>
+
+<script>
+	// Decorative autoplaying video: hold it still for people who ask for less motion.
+	function pauseForReducedMotion() {
+		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		document.querySelectorAll<HTMLVideoElement>('video[data-hero-video]').forEach((video) => {
+			video.removeAttribute('autoplay');
+			video.pause();
+		});
+	}
+	pauseForReducedMotion();
+	document.addEventListener('astro:page-load', pauseForReducedMotion);
+</script>

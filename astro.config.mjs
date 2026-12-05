@@ -61,6 +61,7 @@ function getSiteUrl() {
 // Content pages render on demand, and @astrojs/sitemap only sees prerendered
 // routes, so list the CMS entries for it from the content folders. Every CMS
 // save is a commit that triggers a rebuild, so this stays current.
+/** @param {string} dir */
 function contentSlugs(dir) {
 	try {
 		return readdirSync(new URL(dir, import.meta.url), { recursive: true })
@@ -72,6 +73,7 @@ function contentSlugs(dir) {
 	}
 }
 
+/** @param {string} site */
 function sitemapPages(site) {
 	const pages = contentSlugs('./src/content/page/')
 		.filter((slug) => slug !== 'home')

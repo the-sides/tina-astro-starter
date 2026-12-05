@@ -24,6 +24,20 @@ export const heroBlockSchema: Template = {
 				{ name: 'alt', label: 'Alt Text', type: 'string' },
 			],
 		},
+		{
+			type: 'object', label: 'Video', name: 'video',
+			description: 'Optional. Plays muted on a loop; the image above shows while it loads. Keep files small (under ~10 MB, MP4).',
+			fields: [
+				{ name: 'src', label: 'Video file', type: 'image', accept: 'video' },
+				{
+					name: 'placement', label: 'Placement', type: 'string',
+					options: [
+						{ label: 'In the circle (replaces the image)', value: 'circle' },
+						{ label: 'Full background', value: 'background' },
+					],
+				},
+			],
+		},
 		{ type: 'boolean', label: 'Show starfield', name: 'starfield' },
 	],
 	ui: {
