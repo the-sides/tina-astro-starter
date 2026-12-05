@@ -2,6 +2,8 @@
 import { tinaField } from '@tinacms/astro/tina-field';
 import Section from '../ui/Section.astro';
 import YouTubeFacade from '../ui/YouTubeFacade.astro';
+import SoundToggle from '../ui/SoundToggle.astro';
+import { parseStartTime } from '../../lib/time';
 import type { VideoBlock } from '../../lib/data';
 
 interface Props { data: VideoBlock }
@@ -12,15 +14,24 @@ function parse(url = '') {
 	const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]+)/);
 	if (yt) return { type: 'youtube' as const, id: yt[1] };
 	const vimeo = url.match(/vimeo\.com\/(\d+)/);
-	if (vimeo) return { type: 'embed' as const, src: `https://player.vimeo.com/video/${vimeo[1]}` };
-	return url ? { type: 'embed' as const, src: url } : null;
+	if (vimeo) return { type: 'embed' as const, src: `https://player.vimeo.com/video/${vimeo[1]}`, vimeo: true };
+	return url ? { type: 'embed' as const, src: url, vimeo: false } : null;
 }
 const video = data.url ? parse(data.url) : null;
+const start = parseStartTime(data.start);
 
-// YouTube plays via a click-to-load facade. `loop` needs `playlist=<id>` to work.
+// YouTube: with Auto Play it loads straight away, muted (browsers block
+// autoplay with sound), and can offer a "Tap for sound" button that unmutes it
+// through the iframe API. Without Auto Play it stays a click-to-load facade,
+// which starts with sound on click. `loop` needs `playlist=<id>` to work.
+const ytAutoplay = video?.type === 'youtube' && !!data.autoPlay;
+const ytSoundPrompt = ytAutoplay && !!data.soundPrompt;
 let ytParams = '';
-if (video?.type === 'youtube' && data.loop) {
-	ytParams = `&loop=1&playlist=${video.id}`;
+let ytSrc: string | null = null;
+if (video?.type === 'youtube') {
+	if (start) ytParams += `&start=${start}`;
+	if (data.loop) ytParams += `&loop=1&playlist=${video.id}`;
+	if (ytAutoplay) ytSrc = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&mute=1&playsinline=1&enablejsapi=1${ytParams}`;
 }
 
 // Non-YouTube embeds keep the lazy iframe with their autoplay/loop params.
@@ -30,15 +41,20 @@ if (video?.type === 'embed') {
 	if (data.autoPlay) { params.set('autoplay', '1'); params.set('mute', '1'); }
 	if (data.loop) params.set('loop', '1');
 	const qs = params.toString();
-	embedSrc = qs ? `${video.src}?${qs}` : video.src;
+	embedSrc = (qs ? `${video.src}?${qs}` : video.src) + (video.vimeo && start ? `#t=${start}s` : '');
 }
+
+const allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
 ---
 {video && (
 	<Section>
-		<div data-tina-field={tinaField(data, 'url')} class="relative mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-2xl border">
+		<div data-tina-field={tinaField(data, 'url')} data-sound-scope={ytSoundPrompt ? '' : undefined} class="relative mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-2xl border">
 			{video.type === 'youtube'
-				? <YouTubeFacade id={video.id} params={ytParams} />
-				: <iframe class="absolute inset-0 h-full w-full" src={embedSrc} title="Video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>}
+				? ytSrc
+					? <iframe class="absolute inset-0 h-full w-full" src={ytSrc} title="YouTube video player" allow={allow} allowfullscreen></iframe>
+					: <YouTubeFacade id={video.id} params={ytParams} />
+				: <iframe class="absolute inset-0 h-full w-full" src={embedSrc} title="Video" loading="lazy" allow={allow} allowfullscreen></iframe>}
+			{ytSoundPrompt && <SoundToggle class="absolute bottom-4 left-4" />}
 		</div>
 	</Section>
 )}

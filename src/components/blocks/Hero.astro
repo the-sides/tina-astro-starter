@@ -6,6 +6,8 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import Aurora from '../space/Aurora.astro';
 import Starfield from '../space/Starfield.astro';
+import SoundToggle from '../ui/SoundToggle.astro';
+import { parseStartTime } from '../../lib/time';
 import type { HeroBlock } from '../../lib/data';
 
 interface Props { data: HeroBlock }
@@ -15,28 +17,33 @@ const actions = (data.actions ?? []).filter(a => a !== null);
 
 // Optional video: either fills the circle in place of the image, or plays
 // behind the whole hero. The image doubles as the poster while it loads.
-const videoSrc = data.video?.src || null;
+const start = parseStartTime(data.video?.start);
+// A `#t=` media fragment makes the browser begin playback at that point.
+const videoSrc = data.video?.src ? (start ? `${data.video.src}#t=${start}` : data.video.src) : null;
+const soundPrompt = !!videoSrc && !!data.video?.soundPrompt;
 const bgVideo = !!videoSrc && data.video?.placement === 'background';
 const circleVideo = !!videoSrc && !bgVideo;
 const poster = data.image?.src || undefined;
 ---
-<div class="relative isolate overflow-hidden">
+<div class="relative isolate overflow-hidden" data-sound-scope={soundPrompt ? '' : undefined}>
 {bgVideo && (
 	<div data-tina-field={tinaField(data, 'video')} class="absolute inset-0">
-		<video data-hero-video src={videoSrc} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden="true" class="size-full object-cover"></video>
+		<video data-hero-video src={videoSrc} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden={soundPrompt ? undefined : 'true'} class="size-full object-cover"></video>
 		<div class="absolute inset-0 bg-background/70"></div>
 	</div>
 )}
+{bgVideo && soundPrompt && <SoundToggle class="absolute right-4 bottom-4" />}
 <Section class="relative overflow-hidden" background={bgVideo ? 'relative' : undefined}>
 	<Aurora />
 	{data.starfield !== false && <Starfield count={70} class="text-foreground/20" />}
 	<div class="relative text-center sm:mx-auto lg:mr-auto">
-		<div data-tina-field={tinaField(data, circleVideo ? 'video' : 'image')} class="mx-auto mb-6 size-56 md:size-72">
+		<div data-tina-field={tinaField(data, circleVideo ? 'video' : 'image')} class="relative mx-auto mb-6 size-56 md:size-72">
 			{circleVideo
-				? <video data-hero-video src={videoSrc} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden="true" class="size-full rounded-full object-cover"></video>
+				? <video data-hero-video src={videoSrc} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden={soundPrompt ? undefined : 'true'} class="size-full rounded-full object-cover"></video>
 				: data.image?.src
 				? <Image src={data.image.src} alt={data.image.alt ?? ''} width={576} height={576} sizes="(min-width: 768px) 288px, 224px" format="webp" quality={80} fetchpriority="high" loading="eager" decoding="async" class="size-full rounded-full object-cover" />
 				: ''}
+			{circleVideo && soundPrompt && <SoundToggle class="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap" />}
 		</div>
 		{data.headline && <h1 data-tina-field={tinaField(data, 'headline')} class="mt-8 text-balance text-6xl md:text-7xl xl:text-[5.25rem] font-semibold tracking-tight">{data.headline}</h1>}
 		{data.tagline && <p data-tina-field={tinaField(data, 'tagline')} class="mx-auto mt-8 max-w-2xl text-balance text-lg text-muted-foreground">{data.tagline}</p>}

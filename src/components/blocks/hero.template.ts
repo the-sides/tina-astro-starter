@@ -29,6 +29,8 @@ export const heroBlockSchema: Template = {
 			description: 'Optional. Plays muted on a loop; the image above shows while it loads. Keep files small (under ~10 MB, MP4).',
 			fields: [
 				{ name: 'src', label: 'Video file', type: 'image', accept: 'video' },
+				{ name: 'start', label: 'Start at (e.g. 0:30)', type: 'string' },
+				{ name: 'soundPrompt', label: 'Ask visitors to turn on sound', type: 'boolean' },
 				{
 					name: 'placement', label: 'Placement', type: 'string',
 					options: [

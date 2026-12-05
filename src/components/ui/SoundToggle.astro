@@ -1,0 +1,56 @@
+---
+/**
+ * "Tap for sound" button for muted autoplaying media. It controls the media
+ * inside its nearest `[data-sound-scope]` ancestor: a <video> is unmuted
+ * directly, a YouTube iframe (embedded with `enablejsapi=1`) via postMessage.
+ * Browsers only allow sound after a user gesture, which is what this is.
+ */
+import Icon from './Icon.astro';
+import { cn } from '../../lib/cn';
+
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<button
+	type="button"
+	data-sound-toggle
+	aria-pressed="false"
+	class={cn('group z-10 inline-flex items-center gap-2 rounded-full bg-black/70 px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur transition hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white', className)}
+>
+	<span class="contents group-aria-pressed:hidden">
+		<Icon name="volume" class="size-4" />
+		<span>Tap for sound</span>
+	</span>
+	<span class="hidden group-aria-pressed:contents">
+		<Icon name="volume-off" class="size-4" />
+		<span>Mute</span>
+	</span>
+</button>
+
+<script>
+	function youtube(iframe: HTMLIFrameElement, func: string) {
+		iframe.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+	}
+
+	// One delegated listener covers every toggle, including ones swapped in by
+	// page navigation or Tina's live-editing refreshes.
+	document.addEventListener('click', (e) => {
+		const button = (e.target as HTMLElement)?.closest<HTMLButtonElement>('[data-sound-toggle]');
+		if (!button) return;
+		const scope = button.closest('[data-sound-scope]');
+		const soundOn = button.getAttribute('aria-pressed') !== 'true';
+
+		const video = scope?.querySelector('video');
+		const iframe = scope?.querySelector<HTMLIFrameElement>('iframe');
+		if (video) {
+			video.muted = !soundOn;
+			if (soundOn) video.play().catch(() => {});
+		} else if (iframe) {
+			youtube(iframe, soundOn ? 'unMute' : 'mute');
+			if (soundOn) youtube(iframe, 'playVideo');
+		} else {
+			return;
+		}
+		button.setAttribute('aria-pressed', String(soundOn));
+	});
+</script>
