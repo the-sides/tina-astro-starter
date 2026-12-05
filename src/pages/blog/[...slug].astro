@@ -1,18 +1,17 @@
 ---
+// Rendered on request (cached by Vercel ISR) so CMS edits go live without a rebuild.
+export const prerender = false;
+
 import BlogPost from '../../layouts/BlogPost.astro';
 import TinaIsland from '@tinacms/astro/TinaIsland.astro';
 import BlogBody from '../../components/islands/BlogBody.astro';
-import { getBlog, listBlogs } from '../../lib/data';
+import { getBlog } from '../../lib/data';
 import { islands } from '../../lib/islands';
 
-export async function getStaticPaths() {
-	const posts = await listBlogs();
-	return posts.map((node) => ({ params: { slug: node._sys.filename } }));
-}
-
 const slug = (Astro.params.slug ?? '').toString();
-const blog = await getBlog(slug);
-const data = blog.data?.blog;
+// Unknown slugs make the Tina client throw; treat that as a 404.
+const blog = await getBlog(slug).catch(() => null);
+const data = blog?.data?.blog;
 if (!data) return new Response('Not Found', { status: 404 });
 
 const layoutProps = {

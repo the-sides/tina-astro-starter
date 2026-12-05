@@ -6,15 +6,22 @@ import icon from 'astro-icon';
 import tina from '@tinacms/astro/integration';
 import { tinaAdminDevRedirect } from '@tinacms/astro/vite';
 import tailwindcss from '@tailwindcss/vite';
+import { readdirSync } from 'node:fs';
 
-// Host-neutral: every content page prerenders to static HTML, and the one
-// on-demand route (/tina-island, the visual-editing endpoint) is served by
+// Host-neutral: content pages render on demand (cached with ISR on Vercel)
+// alongside /tina-island, the visual-editing endpoint, and are served by
 // whichever host built the site. Each platform sets its own build env var
 // automatically — nothing to configure — and any other host (including a
 // local `wrangler deploy`) falls back to a portable Node server. Set
 // DEPLOY_ADAPTER to force a specific adapter when no env var applies.
 async function getAdapter() {
-	const vercel = async () => (await import('@astrojs/vercel')).default();
+	// Vercel: content pages render on demand and are cached via ISR, so a CMS
+	// save shows up on the live site within ~a minute without a redeploy.
+	// The Tina visual-editing endpoint must never be cached.
+	const vercel = async () =>
+		(await import('@astrojs/vercel')).default({
+			isr: { expiration: 60, exclude: ['/tina-island/[name]'] },
+		});
 	const cloudflare = async () => (await import('@astrojs/cloudflare')).default();
 	const netlify = async () => (await import('@astrojs/netlify')).default();
 	const nodeStandalone = async () =>
@@ -51,13 +58,37 @@ function getSiteUrl() {
 	return 'http://localhost:4321';
 }
 
+// Content pages render on demand, and @astrojs/sitemap only sees prerendered
+// routes, so list the CMS entries for it from the content folders. Every CMS
+// save is a commit that triggers a rebuild, so this stays current.
+function contentSlugs(dir) {
+	try {
+		return readdirSync(new URL(dir, import.meta.url), { recursive: true })
+			.map(String)
+			.filter((file) => file.endsWith('.mdx'))
+			.map((file) => file.replace(/\\/g, '/').replace(/\.mdx$/, ''));
+	} catch {
+		return [];
+	}
+}
+
+function sitemapPages(site) {
+	const pages = contentSlugs('./src/content/page/')
+		.filter((slug) => slug !== 'home')
+		.map((slug) => `/${slug}/`);
+	const posts = contentSlugs('./src/content/blog/').map((slug) => `/blog/${slug}/`);
+	return ['/', '/blog/', ...pages, ...posts].map((path) => new URL(path, site).href);
+}
+
+const site = getSiteUrl();
+
 // https://astro.build/config
 export default defineConfig({
-	site: getSiteUrl(),
+	site,
 	output: 'static',
 	adapter: await getAdapter(),
 	redirects: { '/home': '/' },
-	integrations: [mdx(), sitemap(), icon(), tina()],
+	integrations: [mdx(), sitemap({ customPages: sitemapPages(site) }), icon(), tina()],
 	build: {
 		// Inline the (~10 KiB) bundled CSS into a <style> in <head> instead of a
 		// separate render-blocking <link>. Astro's default ('auto') only inlines
