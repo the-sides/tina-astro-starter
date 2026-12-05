@@ -1,32 +1,29 @@
 ---
 seoTitle: About
 blocks:
-  - _template: split
-    title: Editing that happens in context
+  - title: Editing that happens in context
     body: |
-      TinaCMS renders your real site, then lets you click any heading, paragraph, or image and change it in place. What you edit is exactly what visitors see - no separate preview, no guesswork.
-
-      Behind the scenes every change is a commit, so your content has the same history, branches, and review as the rest of your codebase.
+      This is a  thing I found outside. Please keep an eye on it for me ok
     image:
-      src: /blog-placeholder-about.jpg
+      src: /Screenshot-2025-11-26-230105.png
       alt: The TinaCMS visual editor
     actions:
       - label: See it in action
         type: button
         icon: player-play
         link: 'https://tina.io/docs/getting-started/overview/'
-  - _template: content
-    body: |
+    _template: split
+  - body: |
       ## Content management, the way it should be
 
       TinaCMS exists to settle an old argument. Developers want control, editors want simplicity, and for years a CMS made you choose one or the other. We never accepted that trade-off.
 
       So we built a CMS on top of the tools developers already trust - Git and Markdown - and gave content creators a live, visual way to work inside them. No proprietary database. No content held hostage. Just your words, in your repository, editable by anyone on the team.
-  - _template: callout
-    text: Open source and Apache 2.0 licensed - shaped in the open with our community
+    _template: content
+  - text: Open source and Apache 2.0 licensed - shaped in the open with our community
     url: 'https://github.com/tinacms/tinacms'
-  - _template: features
-    title: What we stand for
+    _template: callout
+  - title: What we stand for
     description: A few convictions that shape every decision we make.
     items:
       - icon: code
@@ -38,21 +35,21 @@ blocks:
         text: |
           In-context visual editing means content creators see changes as they make them - no config files, no guesswork.
       - icon: lock-open
-        title: No lock-in, ever
+        title: 'No lock-in, ever'
         text: |
           Your content lives in your repo as plain Markdown. Walk away whenever you like and take all of it with you.
-  - _template: stats
-    title: Built on principles, not lock-in
+    _template: features
+  - title: 'Built on principles, not lock-in'
     description: The numbers that actually matter to us.
     stats:
       - stat: 100%
-        type: Open source, Apache 2.0 licensed
+        type: 'Open source, Apache 2.0 licensed'
       - stat: '0'
         type: Databases to manage or migrate
       - stat: Git
         type: Your single source of truth
-  - _template: cta
-    title: Help shape what comes next
+    _template: stats
+  - title: Help shape what comes next
     description: 'TinaCMS is open source and built in the open. Read the docs, join the conversation, and help define the future of Git-based content.'
     actions:
       - label: Read the Docs
@@ -63,4 +60,14 @@ blocks:
         type: link
         icon: brand-discord
         link: 'https://tina.io/discord'
+    _template: cta
+  - url: 'https://www.youtube.com/watch?v=j8egYW7Jpgk'
+    _template: video
+  - headline: 'Astro + TinaCMS, ready to ship'
+    tagline: Here's some text above the other text
+    image:
+      src: /Screenshot-2025-11-26-230105.png
+    starfield: true
+    _template: hero
 ---
+
