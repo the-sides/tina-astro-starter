@@ -2,10 +2,6 @@
 @import '@fontsource-variable/inter';
 @plugin '@tailwindcss/typography';
 
-/* Drive the dark: variant from the .dark class (toggled by ThemeToggle),
-   not the prefers-color-scheme media query. */
-@custom-variant dark (&:where(.dark, .dark *));
-
 /* Metric-matched Arial fallback so the Inter swap doesn't reflow text (CLS). */
 @font-face {
 	font-family: 'Inter Fallback';
@@ -74,27 +70,6 @@
 	--chart-5: oklch(0.769 0.188 70.08);
 }
 
-.dark {
-	--background: oklch(0.16 0.02 285);
-	--foreground: oklch(0.95 0.012 285);
-	--card: oklch(0.21 0.025 285);
-	--card-foreground: oklch(0.95 0.012 285);
-	--popover: oklch(0.21 0.025 285);
-	--popover-foreground: oklch(0.95 0.012 285);
-	--primary: oklch(0.70 0.18 40);
-	--primary-foreground: oklch(0.16 0.02 285);
-	--secondary: oklch(0.26 0.03 285);
-	--secondary-foreground: oklch(0.95 0.012 285);
-	--muted: oklch(0.26 0.03 285);
-	--muted-foreground: oklch(0.72 0.03 285);
-	--accent: oklch(0.28 0.04 285);
-	--accent-foreground: oklch(0.95 0.012 285);
-	--destructive: oklch(0.70 0.19 22);
-	--border: oklch(0.95 0.01 285 / 12%);
-	--input: oklch(0.95 0.01 285 / 15%);
-	--ring: oklch(0.70 0.18 40);
-}
-
 @layer base {
 	* {
 		border-color: var(--border);
@@ -111,8 +86,8 @@
 	}
 }
 
-/* Prose (blog body) follows the theme tokens so it inverts in dark mode and
-   keeps the indigo tint, rather than the plugin's default zero-chroma grays.
+/* Prose (rich-text blocks) follows the theme tokens so it keeps the indigo
+   tint, rather than the plugin's default zero-chroma grays.
    Unlayered so it overrides the typography plugin's layered variables. */
 .prose {
 	--tw-prose-body: var(--foreground);

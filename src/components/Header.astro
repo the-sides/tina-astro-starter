@@ -3,7 +3,6 @@ import { Icon } from 'astro-icon/components';
 import { tinaField } from "@tinacms/astro/tina-field";
 import type { CmsConfig } from '../lib/data';
 import IconLink from "./IconLink.astro";
-import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
 	config?: CmsConfig | null;
@@ -31,7 +30,6 @@ const contactLinks = (config?.contactLinks ?? []).filter(item => item !== null);
 				{contactLinks.map((link) => (
 					<IconLink title={link.title} link={link.link} icon={link.icon} data-tina-field={tinaField(link, "title")} />
 				))}
-				<ThemeToggle />
 			</div>
 			<button
 				id="mobile-menu-toggle"
@@ -61,13 +59,10 @@ const contactLinks = (config?.contactLinks ?? []).filter(item => item !== null);
 					{item.title}
 				</a>
 			))}
-			<div class="mt-4 flex items-center justify-between gap-3 pt-4">
-				<div class="flex items-center gap-2">
-					{contactLinks.map((link) => (
-						<IconLink title={link.title} link={link.link} icon={link.icon} data-tina-field={tinaField(link, "title")} />
-					))}
-				</div>
-				<ThemeToggle />
+			<div class="mt-4 flex items-center gap-2 pt-4">
+				{contactLinks.map((link) => (
+					<IconLink title={link.title} link={link.link} icon={link.icon} data-tina-field={tinaField(link, "title")} />
+				))}
 			</div>
 		</div>
 	</div>

@@ -24,7 +24,7 @@ async function getAdapter() {
 	return (await import('@astrojs/node')).default({ mode: 'standalone' });
 }
 
-// The site's public URL, used for the sitemap, RSS, and OpenGraph tags.
+// The site's public URL, used for the sitemap and OpenGraph tags.
 // Prefer an explicit SITE_URL; otherwise use the URL Vercel injects, and
 // fall back to localhost for local builds.
 function getSiteUrl() {
@@ -55,8 +55,7 @@ function sitemapPages(site) {
 	const pages = contentSlugs('./src/content/page/')
 		.filter((slug) => slug !== 'home')
 		.map((slug) => `/${slug}/`);
-	const posts = contentSlugs('./src/content/blog/').map((slug) => `/blog/${slug}/`);
-	return ['/', '/blog/', ...pages, ...posts].map((path) => new URL(path, site).href);
+	return ['/', ...pages].map((path) => new URL(path, site).href);
 }
 
 const site = getSiteUrl();

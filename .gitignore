@@ -53,11 +53,12 @@ node_modules/
 # Astro
 .astro
 
-# Only pnpm's lockfile (pnpm-lock.yaml) is committed; ignore other
-# package managers' lockfiles so a stray `npm install` doesn't add one.
-package-lock.json
+# Only npm's lockfile (package-lock.json) is committed; ignore other
+# package managers' lockfiles so a stray `pnpm`/`bun install` doesn't add one.
+pnpm-lock.yaml
 yarn.lock
 .yarn/cache
+bun.lock
 bun.lockb
 deno.lock
 
