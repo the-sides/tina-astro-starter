@@ -14,6 +14,7 @@ import content from './content/schema';
 import testimonial from './testimonial/schema';
 import video from './video/schema';
 import split from './split/schema';
+import pricing from './pricing/schema';
 
 export const blockSchemas: Template[] = [
 	hero,
@@ -25,4 +26,5 @@ export const blockSchemas: Template[] = [
 	testimonial,
 	video,
 	split,
+	pricing,
 ];

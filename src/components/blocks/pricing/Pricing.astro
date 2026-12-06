@@ -1,0 +1,35 @@
+---
+/**
+ * The "Pricing" block: how it looks on the page.
+ *
+ * `data` holds whatever an editor typed into this block's fields.
+ * The fields are listed in ./schema.ts. Add one there, then use it here
+ * as `data.<field name>`.
+ */
+import { tinaField } from '@tinacms/astro/tina-field';
+import Section from '../../ui/Section.astro';
+import type { BlockOf } from '../../../lib/data';
+
+interface Props { data: BlockOf<'pricing'> }
+
+const { data } = Astro.props;
+
+// The editor's list of tiers. `?? []` means "no tiers yet → empty list",
+// and the filter skips any blank entries Tina might leave.
+const tiers = (data.tiers ?? []).filter((tier) => tier !== null);
+---
+{/* data-tina-field lets editors click this text in the live preview to edit it. */}
+<Section>
+	<div class="mx-auto max-w-3xl space-y-4 text-center">
+		<h2 data-tina-field={tinaField(data, 'title')} class="text-4xl font-medium">{data.title}</h2>
+		<div class="flex w-full gap-3 justify-between">
+			{tiers.map((tier) => (
+				<div data-tina-field={tinaField(tier)} class="flex-1 border-t-4 shadow-xl border-amber-400 rounded-md p-8">
+					<h3 data-tina-field={tinaField(tier, 'title')} class="font-lg font-bold">{tier.title}</h3>
+					<p data-tina-field={tinaField(tier, 'description')} class="text-muted-foreground">{tier.description}</p>
+				</div>
+			))}
+		</div>
+		<p data-tina-field={tinaField(data, 'description')} class="text-muted-foreground">{data.description}</p>
+	</div>
+</Section>
