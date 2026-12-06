@@ -28,6 +28,8 @@ When in a crunch, ideally **an [agent](./AGENTS.md)** should be able to jump in 
 >   the time of writing). See [tina.io/pricing](https://tina.io/pricing).
 >
 > For a personal site, a club, a charity or a portfolio, both stay free.
+> For a business site, host on **Cloudflare** instead: its free plan has no
+> non-commercial rule. See [Putting it online](#putting-it-online).
 
 ---
 
@@ -112,10 +114,11 @@ in `src/content/`. Commit them like any other change.
 |---|---|
 | `npm run dev` | Runs the site and the editor locally. |
 | `npm run new-block <name>` | Makes a new page section. See the [blocks guide](./src/components/blocks/README.md). |
-| `npm run build` | Builds for production. Needs TinaCloud credentials (see below). |
+| `npm run build` | Builds for production. Uses TinaCloud if its credentials are set; otherwise builds from the content files in the repo (and says so). |
 | `npm run build:local` | Builds without TinaCloud, for testing. |
 | `npm run preview` | Serves the built site locally (after a build). |
 | `npx astro check` | Finds type errors, with file and line numbers. |
+| `DEPLOY_TARGET=cloudflare npm run build` then `npx wrangler dev` | Builds and runs the site the way Cloudflare will, at http://localhost:8787. |
 
 ---
 
@@ -138,66 +141,107 @@ Then restart `npm run dev` and edit the two files it creates.
 
 ## Putting it online
 
+### Pick a host
+
+Both are free. Pick one:
+
+| | **Vercel** | **Cloudflare** |
+|---|---|---|
+| Business sites allowed on the free plan? | ❌ No (personal/non-commercial only) | ✅ Yes |
+| An editor save goes live in… | ~1 minute | ~1–3 minutes (the site rebuilds) |
+| Live preview while editing | ✅ | ✅ (see the note below) |
+| One-click button | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fthe-sides%2Ftina-astro-starter&project-name=cena&repository-name=cena) | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/the-sides/tina-astro-starter) |
+
+**Not sure? Personal site → Vercel. Business site → Cloudflare.**
+
+> [!NOTE]
+> The buttons copy this project into **your own GitHub account** and put it
+> online. The first deploy works straight away, built from the content files
+> in the repo. The editor at `/admin` starts working after step 2 below.
+
 ### First deploy, step by step
 
-1. **Put the code on GitHub** (you're probably already there).
+1. **Click a button above** and follow the host's sign-up steps. (If you
+   already have your own copy on GitHub, import it at the host instead:
+   Vercel → **Add New → Project**; Cloudflare → **Workers & Pages → Create →
+   Import a repository**.)
 2. **Set up TinaCloud** (the online editor's login and save button):
    1. Create a free project at [app.tina.io](https://app.tina.io) and
-      connect it to your GitHub repository.
+      connect it to **your** GitHub copy of the site.
    2. Copy its **Client ID** and a **read-only token**.
-3. **Set up Vercel** (the free hosting):
-   1. At [vercel.com](https://vercel.com), choose **Add New → Project** and
-      import the GitHub repository.
-   2. Under **Environment Variables**, add the three values from
-      [`.env.example`](./.env.example):
+3. **Give the host three values** (from [`.env.example`](./.env.example)):
 
-      | Name | Value |
-      |---|---|
-      | `PUBLIC_TINA_CLIENT_ID` | The Client ID from TinaCloud |
-      | `TINA_TOKEN` | The token from TinaCloud |
-      | `SITE_URL` | Your site's address, e.g. `https://example.com` (you can add this after step 4) |
+   | Name | Value |
+   |---|---|
+   | `PUBLIC_TINA_CLIENT_ID` | The Client ID from TinaCloud |
+   | `TINA_TOKEN` | The token from TinaCloud |
+   | `SITE_URL` | Your site's address, e.g. `https://example.com` (fill in after step 5) |
 
-   3. Click **Deploy**.
-4. **Add your domain:** in the Vercel project, go to **Settings → Domains**.
-   Then set `SITE_URL` to it, and add it to your TinaCloud project's site
-   URLs so `/admin` works there.
+   - **Vercel:** project → **Settings → Environment Variables**.
+   - **Cloudflare:** Worker → **Settings → Build → Build variables and
+     secrets**. ⚠️ Not the "Variables and Secrets" box higher up the page:
+     those only reach the running site, and these values are needed while
+     it *builds*.
+4. **Redeploy** so the values take effect:
+   - **Vercel:** **Deployments** → **⋯** on the newest one → **Redeploy**.
+   - **Cloudflare:** **Deployments** → **⋯** next to the newest build →
+     **Retry build**.
+5. **Add your domain:**
+   - **Vercel:** **Settings → Domains**.
+   - **Cloudflare:** **Settings → Domains & Routes → Add → Custom domain**.
 
-From then on, **every save in the editor goes live within about a minute**.
-Nobody has to redeploy anything.
+   Then set `SITE_URL` to it (step 3), and add it to your TinaCloud
+   project's site URLs so `/admin` works there.
+
+From then on, **every save in the editor goes live by itself** (see the
+table above for how fast). Nobody has to redeploy anything.
+
+> [!NOTE]
+> **Cloudflare's free plan gives each request 10 ms of computer time.** The
+> public site never comes close (its pages are built ahead of time). The
+> editor's *live preview* is rendered on demand and might go over; if it
+> does, the preview stops updating but **saving still works**. Cloudflare's
+> $5/month plan removes the limit.
 
 ### Missing TinaCloud credentials
 
-The default `npm run build` compiles the CMS against TinaCloud, so it needs
-your project credentials. Without them it fails fast with
-`ERR_MISSING_CLOUD_CREDS`. Set `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN` in
-your host's environment variables.
+Without `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN`, `npm run build` doesn't
+fail: it prints a warning and builds the site from the content files in the
+repo. The site works; `/admin` doesn't until you add the two values (step 3
+above) and redeploy.
 
-To build without TinaCloud (a purely local/offline build with no login),
-run `npm run build:local` instead, which skips the cloud checks.
+`npm run build:local` always builds that way, even when the values are set.
 
 ### How deploys work (the technical detail)
 
-The site deploys to [Vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/). Pages are split three ways:
+`astro.config.mjs` picks an [adapter](https://docs.astro.build/en/guides/on-demand-rendering/)
+(the piece that fits the site to a host) by looking at where it's building:
 
-| Kind | Pages | Updates |
-|---|---|---|
-| Built once at deploy | 404, sitemap | On the next deploy |
-| Rendered on request, cached on Vercel (ISR) | Home and every CMS page | Within ~60 seconds of a CMS save |
-| Never cached | `/tina-island` (live visual editing) | Every request |
+| Where | Adapter | Pages | An editor save goes live… |
+|---|---|---|---|
+| Vercel, TinaCloud set up | [Vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/) | Rendered on request and cached (ISR, "incremental static regeneration") | Within ~60 s (the cache refreshes) |
+| Cloudflare (Workers Builds) | [Cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) | Built ahead of time as plain HTML | After the rebuild (~1–3 min) |
+| Anywhere without TinaCloud | (whichever applies) | Built ahead of time as plain HTML | After the next build |
+| Anywhere else (e.g. `npm run preview`) | [Node](https://docs.astro.build/en/guides/integrations-guide/node/) | | |
 
-Every CMS save is a git commit, which also triggers a normal Vercel rebuild.
-ISR gets the edit live before that rebuild finishes; the rebuild then
-refreshes the sitemap. Because cached pages are rendered on request, they
-fetch content from TinaCloud at runtime, so `TINA_TOKEN` must be set in
-Vercel's environment variables, not just available at build time.
+Either way, `/tina-island` (the editor's live preview) is rendered on every
+request and never cached, and the 404 page and sitemap are built once per
+deploy.
 
-`astro.config.mjs` uses the Vercel adapter when it detects a Vercel build.
-Anywhere else (e.g. a local `npm run build:local` then `npm run preview`) it
-falls back to the [Node](https://docs.astro.build/en/guides/integrations-guide/node/)
-adapter. `npm run dev` needs neither.
+Every editor save is a git commit, which triggers a rebuild on either host.
+On Vercel, ISR gets the edit live before that rebuild finishes, which means
+the running site fetches content from TinaCloud: `TINA_TOKEN` must be in
+Vercel's environment variables, not only available at build time. On
+Cloudflare the pages are built ahead of time, so the values are only needed
+as **build** variables.
+
+Cloudflare is detected by `WORKERS_CI` (set by Workers Builds). To build for
+it anywhere else, set `DEPLOY_TARGET=cloudflare`. Its settings live in
+[`wrangler.jsonc`](./wrangler.jsonc).
 
 `SITE_URL` feeds the sitemap and OpenGraph (link preview) tags. Without it,
-the Vercel deploy URL is used.
+Vercel uses its deploy URL; on Cloudflare, links fall back to `localhost`, so
+set it there.
 
 ---
 

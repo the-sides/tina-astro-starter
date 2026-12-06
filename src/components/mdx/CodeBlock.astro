@@ -1,11 +1,14 @@
 ---
-import { Code } from 'astro:components';
-
+/**
+ * How a code block in rich text looks. Plain text in a grey box, with no syntax
+ * colouring: the colouring library is ~11 MB, too big for Cloudflare's free plan,
+ * and a typical site never shows code.
+ */
 interface Props {
-  value?: string;
-  lang?: string;
+	value?: string;
+	lang?: string;
 }
 
 const { value = '', lang } = Astro.props;
 ---
-<Code code={value} lang={(lang as any) || 'plaintext'} />
+<pre class="overflow-x-auto rounded-lg bg-muted p-4 text-sm"><code class={lang ? `language-${lang}` : undefined}>{value}</code></pre>

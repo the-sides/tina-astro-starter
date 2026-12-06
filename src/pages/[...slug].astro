@@ -1,12 +1,25 @@
 ---
-// Rendered on request (cached by Vercel ISR) so CMS edits go live without a rebuild.
-export const prerender = false;
+// Every page except the homepage. Built when visited (and cached by Vercel ISR)
+// so CMS edits go live without a rebuild — or, on Cloudflare and before
+// TinaCloud is set up, built ahead of time for every page getStaticPaths()
+// lists. astro.config.mjs decides which (see `prebuildPages`), so there's no
+// `export const prerender` here.
 
 import Base from '../layouts/Base.astro';
 import TinaIsland from '@tinacms/astro/TinaIsland.astro';
 import PageBody from '../components/islands/PageBody.astro';
-import { getConfig, getPage } from '../lib/data';
+import { getConfig, getPage, listPages } from '../lib/data';
 import { islands } from '../lib/islands';
+
+// Only used when pages are built ahead of time: the list of pages to build.
+// (On Vercel, Astro logs a harmless "getStaticPaths() ignored" warning about it.)
+export async function getStaticPaths() {
+	const pages = await listPages();
+	return pages
+		.map((page) => page._sys.filename)
+		.filter((slug) => slug !== 'home')
+		.map((slug) => ({ params: { slug } }));
+}
 
 const slug = (Astro.params.slug ?? '').toString();
 // Unknown slugs make the Tina client throw; treat that as a 404.

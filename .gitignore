@@ -64,4 +64,5 @@ deno.lock
 
 # builds
 .vercel
+.wrangler
 dist

@@ -1,0 +1,8 @@
+{
+	// Cloudflare settings. Only used when the site is deployed to Cloudflare;
+	// other hosts ignore this file. See "Putting it online" in README.md.
+	"name": "cena",
+	"compatibility_date": "2026-04-15",
+	// Tina's live-preview route uses Node's `async_hooks`, which needs this.
+	"compatibility_flags": ["nodejs_compat"]
+}

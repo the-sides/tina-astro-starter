@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "tinacms dev -c \"astro dev\"",
-    "build": "tinacms build --content=local -c \"astro build\"",
+    "build": "node scripts/build.mjs",
     "build:local": "tinacms build --local --skip-cloud-checks -c \"astro build\"",
     "build:search": "tinacms search-index",
     "new-block": "node scripts/new-block.mjs",
@@ -15,6 +15,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^13.7.0",
     "@astrojs/mdx": "^6.0.2",
     "@astrojs/node": "^10.1.4",
     "@astrojs/sitemap": "^3.7.3",
@@ -40,6 +41,7 @@
     "react-dom": "^19.2.7",
     "tinacms": "^3.15.2",
     "typescript": "^6.0.3",
-    "vite": "^7.3.2"
+    "vite": "^7.3.2",
+    "wrangler": "^4.171.0"
   }
 }

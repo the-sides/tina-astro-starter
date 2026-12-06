@@ -1,6 +1,7 @@
 ---
-// Rendered on request (cached by Vercel ISR) so CMS edits go live without a rebuild.
-export const prerender = false;
+// The homepage (content: src/content/page/home.mdx). Built when visited, or ahead
+// of time on Cloudflare and before TinaCloud is set up: astro.config.mjs decides
+// (see `prebuildPages`), so there's no `export const prerender` here.
 
 import Base from '../layouts/Base.astro';
 import TinaIsland from '@tinacms/astro/TinaIsland.astro';
