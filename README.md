@@ -41,11 +41,19 @@ pnpm dev
 
 ## Deploying
 
-The starter is host-neutral — it isn't tied to any one platform. Every content page is prerendered to static HTML; the only on-demand route is the `/tina-island` endpoint that powers live visual editing.
+The site deploys to [Vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/). Pages are split three ways:
 
-`astro.config.mjs` picks the right adapter automatically from the platform's build environment — [Vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/), [Cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) (Pages or Workers) and [Netlify](https://docs.astro.build/en/guides/integrations-guide/netlify/) are detected and configured with no changes, and anywhere else falls back to a portable [Node](https://docs.astro.build/en/guides/integrations-guide/node/) server you can run with `node ./dist/server/entry.mjs`. The bundled `wrangler.jsonc` targets Cloudflare Workers and enables `nodejs_compat`, which the editing route's `node:async_hooks` needs.
+| Kind | Pages | Updates |
+|---|---|---|
+| Built once at deploy | 404, `rss.xml`, sitemap | On the next deploy |
+| Rendered on request, cached on Vercel (ISR) | Home, CMS pages, blog index, blog posts | Within ~60 seconds of a CMS save |
+| Never cached | `/tina-island` (live visual editing) | Every request |
 
-Set `SITE_URL` to your production URL — it feeds the sitemap, RSS, and OpenGraph tags; see `.env.example`. Most platforms inject their own deploy URL as a fallback, but Cloudflare Workers exposes none, so set `SITE_URL` there to avoid `localhost` canonicals.
+Every CMS save is a git commit, which also triggers a normal Vercel rebuild. ISR gets the edit live before that rebuild finishes; the rebuild then refreshes the sitemap and RSS. Because cached pages are rendered on request, they fetch content from TinaCloud at runtime, so `TINA_TOKEN` must be set in Vercel's environment variables, not just available at build time.
+
+`astro.config.mjs` uses the Vercel adapter when it detects a Vercel build. Anywhere else (e.g. a local `pnpm build:local` then `pnpm preview`) it falls back to the [Node](https://docs.astro.build/en/guides/integrations-guide/node/) adapter. `pnpm dev` needs neither.
+
+Set `SITE_URL` to your production URL — it feeds the sitemap, RSS, and OpenGraph tags; see `.env.example`. Without it, the Vercel deploy URL is used.
 
 ### Before your first deploy: TinaCloud credentials
 

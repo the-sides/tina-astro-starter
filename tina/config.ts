@@ -3,13 +3,11 @@ import { BlogCollection } from "./collections/blog";
 import { GlobalConfigCollection } from "./collections/global-config";
 import { PageCollection } from "./collections/page";
 
-// Your hosting provider likely exposes this as an environment variable
+// The git branch the CMS reads and saves content to. Vercel sets
+// VERCEL_GIT_COMMIT_REF during its builds; locally it falls back to main.
 const branch =
   process.env.GITHUB_BRANCH ||
   process.env.VERCEL_GIT_COMMIT_REF ||
-  process.env.WORKERS_CI_BRANCH || // Cloudflare Workers Builds
-  process.env.CF_PAGES_BRANCH || // Cloudflare Pages
-  process.env.HEAD || // Netlify
   "main";
 
 export default defineConfig({

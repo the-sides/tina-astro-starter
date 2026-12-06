@@ -8,52 +8,29 @@ import { tinaAdminDevRedirect } from '@tinacms/astro/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { readdirSync } from 'node:fs';
 
-// Host-neutral: content pages render on demand (cached with ISR on Vercel)
-// alongside /tina-island, the visual-editing endpoint, and are served by
-// whichever host built the site. Each platform sets its own build env var
-// automatically — nothing to configure — and any other host (including a
-// local `wrangler deploy`) falls back to a portable Node server. Set
-// DEPLOY_ADAPTER to force a specific adapter when no env var applies.
+// Content pages render on demand rather than at build time. Where they run:
+// - On Vercel (it sets VERCEL=1 during its builds): each page is cached with
+//   ISR, so a CMS save shows up on the live site within ~a minute, before the
+//   rebuild that the save's commit triggers has finished. The Tina
+//   visual-editing endpoint must never be cached.
+// - Anywhere else (a local `pnpm build` + `pnpm preview`): a plain Node
+//   server. `pnpm dev` doesn't use an adapter at all.
 async function getAdapter() {
-	// Vercel: content pages render on demand and are cached via ISR, so a CMS
-	// save shows up on the live site within ~a minute without a redeploy.
-	// The Tina visual-editing endpoint must never be cached.
-	const vercel = async () =>
-		(await import('@astrojs/vercel')).default({
+	if (process.env.VERCEL) {
+		return (await import('@astrojs/vercel')).default({
 			isr: { expiration: 60, exclude: ['/tina-island/[name]'] },
 		});
-	const cloudflare = async () => (await import('@astrojs/cloudflare')).default();
-	const netlify = async () => (await import('@astrojs/netlify')).default();
-	const nodeStandalone = async () =>
-		(await import('@astrojs/node')).default({ mode: 'standalone' });
-
-	switch (process.env.DEPLOY_ADAPTER) {
-		case 'vercel': return vercel();
-		case 'cloudflare': return cloudflare();
-		case 'netlify': return netlify();
-		case 'node': return nodeStandalone();
-		case undefined: break; // no override -> auto-detect below
-		default:
-			console.warn(`[astro.config] Unknown DEPLOY_ADAPTER "${process.env.DEPLOY_ADAPTER}" - ignoring and auto-detecting.`);
 	}
-	if (process.env.VERCEL) return vercel();
-	// CF_PAGES = Cloudflare Pages CI; WORKERS_CI = Cloudflare Workers Builds CI.
-	if (process.env.WORKERS_CI || process.env.CF_PAGES) return cloudflare();
-	if (process.env.NETLIFY) return netlify();
-
-	return nodeStandalone();
+	return (await import('@astrojs/node')).default({ mode: 'standalone' });
 }
 
-// Prefer an explicit SITE_URL; otherwise use the URL the platform injects so
-// zero-config deploys still emit absolute URLs (sitemap, RSS, OpenGraph).
-// Cloudflare Workers exposes no such var — set SITE_URL there for correct
-// canonicals. Local builds fall back to localhost.
+// The site's public URL, used for the sitemap, RSS, and OpenGraph tags.
+// Prefer an explicit SITE_URL; otherwise use the URL Vercel injects, and
+// fall back to localhost for local builds.
 function getSiteUrl() {
 	if (process.env.SITE_URL) return process.env.SITE_URL;
 	if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
 	if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-	if (process.env.CF_PAGES_URL) return process.env.CF_PAGES_URL;
-	if (process.env.NETLIFY && process.env.URL) return process.env.URL;
 
 	return 'http://localhost:4321';
 }
