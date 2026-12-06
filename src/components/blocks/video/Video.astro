@@ -1,12 +1,12 @@
 ---
 import { tinaField } from '@tinacms/astro/tina-field';
-import Section from '../ui/Section.astro';
-import YouTubeFacade from '../ui/YouTubeFacade.astro';
-import SoundToggle from '../ui/SoundToggle.astro';
-import { parseStartTime } from '../../lib/time';
-import type { VideoBlock } from '../../lib/data';
+import Section from '../../ui/Section.astro';
+import YouTubeFacade from '../../ui/YouTubeFacade.astro';
+import SoundToggle from '../../ui/SoundToggle.astro';
+import { parseStartTime } from '../../../lib/time';
+import type { BlockOf } from '../../../lib/data';
 
-interface Props { data: VideoBlock }
+interface Props { data: BlockOf<'video'> }
 
 const { data } = Astro.props;
 

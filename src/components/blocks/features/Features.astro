@@ -1,15 +1,15 @@
 ---
 import { tinaField } from '@tinacms/astro/tina-field';
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
-import Section from '../ui/Section.astro';
-import { mdxComponents } from '../mdx/components';
-import Card from '../ui/Card.astro';
-import CardHeader from '../ui/CardHeader.astro';
-import CardContent from '../ui/CardContent.astro';
-import Icon from '../ui/Icon.astro';
-import type { FeaturesBlock } from '../../lib/data';
+import Section from '../../ui/Section.astro';
+import { mdxComponents } from '../../mdx/components';
+import Card from '../../ui/Card.astro';
+import CardHeader from '../../ui/CardHeader.astro';
+import CardContent from '../../ui/CardContent.astro';
+import Icon from '../../ui/Icon.astro';
+import type { BlockOf } from '../../../lib/data';
 
-interface Props { data: FeaturesBlock }
+interface Props { data: BlockOf<'features'> }
 
 const { data } = Astro.props;
 const items = (data.items ?? []).filter(it => it !== null);

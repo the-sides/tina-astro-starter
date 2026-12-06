@@ -1,7 +1,6 @@
 import type { Template } from 'tinacms';
-import type { TestimonialItem } from '../../lib/data';
 
-export const testimonialBlockSchema: Template = {
+const schema: Template = {
 	name: 'testimonial',
 	label: 'Testimonial',
 	fields: [
@@ -9,7 +8,7 @@ export const testimonialBlockSchema: Template = {
 		{ type: 'string', label: 'Description', name: 'description', ui: { component: 'textarea' } },
 		{
 			type: 'object', list: true, label: 'Testimonials', name: 'testimonials',
-			ui: { defaultItem: { quote: 'There are only two hard things in Computer Science: cache invalidation and naming things.', author: 'Phil Karlton' }, itemProps: (i: TestimonialItem) => ({ label: `${i.quote ?? ''} - ${i.author ?? ''}` }) },
+			ui: { defaultItem: { quote: 'There are only two hard things in Computer Science: cache invalidation and naming things.', author: 'Phil Karlton' }, itemProps: (i) => ({ label: `${i.quote ?? ''} - ${i.author ?? ''}` }) },
 			fields: [
 				{ type: 'string', label: 'Quote', name: 'quote', ui: { component: 'textarea' } },
 				{ type: 'string', label: 'Author', name: 'author' },
@@ -25,3 +24,5 @@ export const testimonialBlockSchema: Template = {
 		},
 	},
 };
+
+export default schema;

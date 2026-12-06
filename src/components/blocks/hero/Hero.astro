@@ -1,16 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import { tinaField } from '@tinacms/astro/tina-field';
-import Section from '../ui/Section.astro';
-import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
-import Aurora from '../space/Aurora.astro';
-import Starfield from '../space/Starfield.astro';
-import SoundToggle from '../ui/SoundToggle.astro';
-import { parseStartTime } from '../../lib/time';
-import type { HeroBlock } from '../../lib/data';
+import Section from '../../ui/Section.astro';
+import Button from '../../ui/Button.astro';
+import Icon from '../../ui/Icon.astro';
+import Aurora from '../../space/Aurora.astro';
+import Starfield from '../../space/Starfield.astro';
+import SoundToggle from '../../ui/SoundToggle.astro';
+import { parseStartTime } from '../../../lib/time';
+import type { BlockOf } from '../../../lib/data';
 
-interface Props { data: HeroBlock }
+interface Props { data: BlockOf<'hero'> }
 
 const { data } = Astro.props;
 const actions = (data.actions ?? []).filter(a => a !== null);

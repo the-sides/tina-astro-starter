@@ -1,13 +1,5 @@
 import type { Collection } from 'tinacms';
-import { heroBlockSchema } from '../../src/components/blocks/hero.template';
-import { featuresBlockSchema } from '../../src/components/blocks/features.template';
-import { statsBlockSchema } from '../../src/components/blocks/stats.template';
-import { ctaBlockSchema } from '../../src/components/blocks/cta.template';
-import { testimonialBlockSchema } from '../../src/components/blocks/testimonial.template';
-import { calloutBlockSchema } from '../../src/components/blocks/callout.template';
-import { contentBlockSchema } from '../../src/components/blocks/content.template';
-import { videoBlockSchema } from '../../src/components/blocks/video.template';
-import { splitBlockSchema } from '../../src/components/blocks/split.template';
+import { blockSchemas } from '../../src/components/blocks/schemas';
 
 export const PageCollection: Collection = {
 	name: 'page',
@@ -35,17 +27,7 @@ export const PageCollection: Collection = {
 			description:
 				"The visible content of the page. When the page starts with a Hero block, its Headline is the main on-page heading — edit that to change what visitors see at the top.",
 			ui: { visualSelector: true },
-			templates: [
-				heroBlockSchema,
-				calloutBlockSchema,
-				featuresBlockSchema,
-				statsBlockSchema,
-				ctaBlockSchema,
-				contentBlockSchema,
-				testimonialBlockSchema,
-				videoBlockSchema,
-				splitBlockSchema,
-			],
+			templates: blockSchemas, // add or remove blocks in src/components/blocks/schemas.ts
 		},
 	],
 };

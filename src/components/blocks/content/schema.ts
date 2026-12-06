@@ -1,6 +1,6 @@
 import type { Template } from 'tinacms';
 
-export const contentBlockSchema: Template = {
+const schema: Template = {
 	name: 'content',
 	label: 'Content',
 	fields: [
@@ -12,3 +12,5 @@ export const contentBlockSchema: Template = {
 		},
 	},
 };
+
+export default schema;

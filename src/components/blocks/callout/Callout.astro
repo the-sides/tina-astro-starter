@@ -1,10 +1,10 @@
 ---
 import { tinaField } from '@tinacms/astro/tina-field';
-import Section from '../ui/Section.astro';
-import Icon from '../ui/Icon.astro';
-import type { CalloutBlock } from '../../lib/data';
+import Section from '../../ui/Section.astro';
+import Icon from '../../ui/Icon.astro';
+import type { BlockOf } from '../../../lib/data';
 
-interface Props { data: CalloutBlock }
+interface Props { data: BlockOf<'callout'> }
 
 const { data } = Astro.props;
 ---

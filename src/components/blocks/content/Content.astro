@@ -1,11 +1,11 @@
 ---
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
-import Section from '../ui/Section.astro';
+import Section from '../../ui/Section.astro';
 import { tinaField } from '@tinacms/astro/tina-field';
-import { mdxComponents } from '../mdx/components';
-import type { ContentBlock } from '../../lib/data';
+import { mdxComponents } from '../../mdx/components';
+import type { BlockOf } from '../../../lib/data';
 
-interface Props { data: ContentBlock }
+interface Props { data: BlockOf<'content'> }
 
 const { data } = Astro.props;
 ---

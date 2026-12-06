@@ -1,12 +1,12 @@
 ---
-import Section from '../ui/Section.astro';
-import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
+import Section from '../../ui/Section.astro';
+import Button from '../../ui/Button.astro';
+import Icon from '../../ui/Icon.astro';
 import { tinaField } from '@tinacms/astro/tina-field';
-import OrbitRings from '../space/OrbitRings.astro';
-import type { CtaBlock } from '../../lib/data';
+import OrbitRings from '../../space/OrbitRings.astro';
+import type { BlockOf } from '../../../lib/data';
 
-interface Props { data: CtaBlock }
+interface Props { data: BlockOf<'cta'> }
 
 const { data } = Astro.props;
 const actions = (data.actions ?? []).filter(a => a !== null);

@@ -1,10 +1,10 @@
 ---
 import { tinaField } from '@tinacms/astro/tina-field';
-import Section from '../ui/Section.astro';
-import Planet from '../space/Planet.astro';
-import type { StatsBlock } from '../../lib/data';
+import Section from '../../ui/Section.astro';
+import Planet from '../../space/Planet.astro';
+import type { BlockOf } from '../../../lib/data';
 
-interface Props { data: StatsBlock }
+interface Props { data: BlockOf<'stats'> }
 
 const { data } = Astro.props;
 const stats = (data.stats ?? []).filter(s => s !== null);

@@ -1,7 +1,6 @@
 import type { Template } from 'tinacms';
-import type { FeatureItem } from '../../lib/data';
 
-export const featuresBlockSchema: Template = {
+const schema: Template = {
 	name: 'features',
 	label: 'Features',
 	fields: [
@@ -9,7 +8,7 @@ export const featuresBlockSchema: Template = {
 		{ type: 'string', label: 'Description', name: 'description' },
 		{
 			type: 'object', label: 'Feature Items', name: 'items', list: true,
-			ui: { itemProps: (i: FeatureItem) => ({ label: i?.title ?? '' }), defaultItem: { title: "Here's a feature", text: 'Describe it here.' } },
+			ui: { itemProps: (i) => ({ label: i?.title ?? '' }), defaultItem: { title: "Here's a feature", text: 'Describe it here.' } },
 			fields: [
 				{ type: 'string', label: 'Icon (Tabler name)', name: 'icon' },
 				{ type: 'string', label: 'Title', name: 'title' },
@@ -29,3 +28,5 @@ export const featuresBlockSchema: Template = {
 		},
 	},
 };
+
+export default schema;

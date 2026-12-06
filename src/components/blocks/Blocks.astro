@@ -1,14 +1,13 @@
 ---
+/**
+ * Draws a page's blocks, top to bottom.
+ *
+ * You don't need to edit this file when you add a block: it finds every
+ * block component in this folder by itself. A block called `pricing` is
+ * drawn by `pricing/Pricing.astro` (the folder name, capitalised).
+ * See README.md in this folder.
+ */
 import { tinaField } from '@tinacms/astro/tina-field';
-import Callout from './Callout.astro';
-import Content from './Content.astro';
-import Cta from './Cta.astro';
-import Features from './Features.astro';
-import Hero from './Hero.astro';
-import Split from './Split.astro';
-import Stats from './Stats.astro';
-import Testimonial from './Testimonial.astro';
-import Video from './Video.astro';
 import ConstellationDivider from '../space/ConstellationDivider.astro';
 import type { CmsPage } from '../../lib/data';
 
@@ -18,24 +17,44 @@ interface Props {
 
 const { data } = Astro.props;
 const blocks = (data?.blocks ?? []).filter(b => b !== null);
+
+// Load every `<name>/<Name>.astro` file and index it by the type name Tina
+// gives that block, e.g. 'pricing' → 'PageBlocksPricing'.
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const files = import.meta.glob<{ default: any }>('./*/*.astro', { eager: true });
+const components: Record<string, any> = {};
+for (const [path, file] of Object.entries(files)) {
+	const [, folder, fileName] = path.split('/'); // './pricing/Pricing.astro'
+	if (fileName === `${capitalize(folder)}.astro`) {
+		components[`PageBlocks${capitalize(folder)}`] = file.default;
+	}
+}
+
+// 'PageBlocksPricing' → 'pricing', for the "missing component" message.
+const blockName = (typename: string) => {
+	const name = typename.replace(/^PageBlocks/, '');
+	return name.charAt(0).toLowerCase() + name.slice(1);
+};
 ---
 {blocks.map((block, i) => {
-	const rendered = (() => {
-		switch (block.__typename) {
-			case 'PageBlocksCallout': return <Callout data={block} />;
-			case 'PageBlocksContent': return <Content data={block} />;
-			case 'PageBlocksCta': return <Cta data={block} />;
-			case 'PageBlocksFeatures': return <Features data={block} />;
-			case 'PageBlocksHero': return <Hero data={block} />;
-			case 'PageBlocksSplit': return <Split data={block} />;
-			case 'PageBlocksStats': return <Stats data={block} />;
-			case 'PageBlocksTestimonial': return <Testimonial data={block} />;
-			case 'PageBlocksVideo': return <Video data={block} />;
-		}
-	})();
+	const Component = components[block.__typename];
+	const name = blockName(block.__typename);
 	return (
 		<>
-			<div data-tina-field={tinaField(block)}>{rendered}</div>
+			<div data-tina-field={tinaField(block)}>
+				{Component ? (
+					<Component data={block} />
+				) : import.meta.env.DEV && (
+					<div class="mx-auto my-6 max-w-3xl rounded-lg border-2 border-dashed border-amber-500 p-6 text-amber-500">
+						<p class="font-semibold">The "{name}" block has no component yet.</p>
+						<p class="mt-2 text-sm">
+							Create <code>src/components/blocks/{name}/{capitalize(name)}.astro</code>.
+							The folder name must match <code>name</code> in that block's <code>schema.ts</code>.
+						</p>
+						<p class="mt-2 text-xs opacity-70">(Only you see this message, while running <code>npm run dev</code>.)</p>
+					</div>
+				)}
+			</div>
 			{i < blocks.length - 1 && <ConstellationDivider class="my-2 opacity-70" />}
 		</>
 	);

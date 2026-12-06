@@ -1,6 +1,6 @@
 import type { Template } from 'tinacms';
 
-export const videoBlockSchema: Template = {
+const schema: Template = {
 	name: 'video',
 	label: 'Video',
 	fields: [
@@ -12,3 +12,5 @@ export const videoBlockSchema: Template = {
 	],
 	ui: { defaultItem: { url: 'https://www.youtube.com/watch?v=j8egYW7Jpgk' } },
 };
+
+export default schema;

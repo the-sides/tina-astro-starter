@@ -32,25 +32,29 @@ export type CmsPage = Awaited<ReturnType<typeof getPage>>['data']['page'];
 export type PageBlock = NonNullable<NonNullable<CmsPage['blocks']>[number]>;
 export type PageBlockTypename = PageBlock['__typename'];
 
-export type HeroBlock = Extract<PageBlock, { __typename: 'PageBlocksHero' }>;
-export type CalloutBlock = Extract<PageBlock, { __typename: 'PageBlocksCallout' }>;
-export type FeaturesBlock = Extract<PageBlock, { __typename: 'PageBlocksFeatures' }>;
-export type StatsBlock = Extract<PageBlock, { __typename: 'PageBlocksStats' }>;
-export type CtaBlock = Extract<PageBlock, { __typename: 'PageBlocksCta' }>;
-export type ContentBlock = Extract<PageBlock, { __typename: 'PageBlocksContent' }>;
-export type TestimonialBlock = Extract<PageBlock, { __typename: 'PageBlocksTestimonial' }>;
-export type VideoBlock = Extract<PageBlock, { __typename: 'PageBlocksVideo' }>;
-export type SplitBlock = Extract<PageBlock, { __typename: 'PageBlocksSplit' }>;
+/**
+ * The data for one block, looked up by its name (the folder name in
+ * `src/components/blocks/`). Use it in a block's component:
+ *
+ *     interface Props { data: BlockOf<'stats'> }
+ *
+ * Works for every block automatically — you never need to add anything
+ * here when you make a new one.
+ *
+ * If Tina hasn't generated types for the block yet, the type checker's
+ * error message shows the hint below instead of a confusing `never`.
+ */
+export type BlockOf<Name extends string> =
+	[Extract<PageBlock, { __typename: `PageBlocks${Capitalize<Name>}` }>] extends [never]
+		? { 'Tina has no types for this block yet: restart `npm run dev`, and check the folder name matches `name` in schema.ts': never }
+		: Extract<PageBlock, { __typename: `PageBlocks${Capitalize<Name>}` }>;
 
 export type CmsConfigNav = NonNullable<NonNullable<CmsConfig['nav']>[number]>;
 export type CmsConfigContactLink = NonNullable<NonNullable<CmsConfig['contactLinks']>[number]>;
 export type CmsConfigSeo = NonNullable<CmsConfig['seo']>;
 
-export type Action = NonNullable<NonNullable<HeroBlock['actions']>[number]>;
-export type ImageField = NonNullable<HeroBlock['image']>;
-export type FeatureItem = NonNullable<NonNullable<FeaturesBlock['items']>[number]>;
-export type StatItem = NonNullable<NonNullable<StatsBlock['stats']>[number]>;
-export type TestimonialItem = NonNullable<NonNullable<TestimonialBlock['testimonials']>[number]>;
+export type Action = NonNullable<NonNullable<BlockOf<'hero'>['actions']>[number]>;
+export type ImageField = NonNullable<BlockOf<'hero'>['image']>;
 
 /** Tina rich-text bodies are typed as `any` in the generated client; this is what `<TinaMarkdown>` expects. */
 export type RichText = TinaRichTextContent;

@@ -1,6 +1,6 @@
 import type { Template } from 'tinacms';
 
-export const calloutBlockSchema: Template = {
+const schema: Template = {
 	name: 'callout',
 	label: 'Callout',
 	fields: [
@@ -11,3 +11,5 @@ export const calloutBlockSchema: Template = {
 		defaultItem: { url: 'https://tina.io/editorial-workflow', text: 'Support for live editing and editorial workflow' },
 	},
 };
+
+export default schema;

@@ -32,6 +32,14 @@ npm run dev
 - Astro view transitions, SEO meta, OpenGraph, and sitemap
 - Icons via [`astro-icon`](https://github.com/natemoo-re/astro-icon) and the Tabler set
 
+## Adding a page block
+
+```sh
+npm run new-block pricing
+```
+
+Then restart `npm run dev`. Step-by-step guide: [`src/components/blocks/README.md`](./src/components/blocks/README.md).
+
 ## Deploying
 
 The site deploys to [Vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/). Pages are split three ways:

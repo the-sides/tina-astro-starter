@@ -1,7 +1,6 @@
 import type { Template } from 'tinacms';
-import type { Action } from '../../lib/data';
 
-export const ctaBlockSchema: Template = {
+const schema: Template = {
 	name: 'cta',
 	label: 'CTA',
 	fields: [
@@ -11,7 +10,7 @@ export const ctaBlockSchema: Template = {
 			type: 'object', label: 'Actions', name: 'actions', list: true,
 			ui: {
 				defaultItem: { label: 'Get Started', type: 'button', link: '/' },
-				itemProps: (item: Action) => ({ label: item.label ?? '' }),
+				itemProps: (item) => ({ label: item.label ?? '' }),
 			},
 			fields: [
 				{ type: 'string', label: 'Label', name: 'label' },
@@ -33,3 +32,5 @@ export const ctaBlockSchema: Template = {
 		},
 	},
 };
+
+export default schema;

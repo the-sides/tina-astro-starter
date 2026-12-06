@@ -1,7 +1,6 @@
 import type { Template } from 'tinacms';
-import type { Action } from '../../lib/data';
 
-export const heroBlockSchema: Template = {
+const schema: Template = {
 	name: 'hero',
 	label: 'Hero',
 	fields: [
@@ -9,7 +8,7 @@ export const heroBlockSchema: Template = {
 		{ type: 'string', label: 'Tagline', name: 'tagline' },
 		{
 			type: 'object', label: 'Actions', name: 'actions', list: true,
-			ui: { defaultItem: { label: 'Get Started', type: 'button', link: '/' }, itemProps: (i: Action) => ({ label: i.label ?? '' }) },
+			ui: { defaultItem: { label: 'Get Started', type: 'button', link: '/' }, itemProps: (i) => ({ label: i.label ?? '' }) },
 			fields: [
 				{ type: 'string', label: 'Label', name: 'label' },
 				{ type: 'string', label: 'Type', name: 'type', options: [{ label: 'Button', value: 'button' }, { label: 'Link', value: 'link' }] },
@@ -50,3 +49,5 @@ export const heroBlockSchema: Template = {
 		},
 	},
 };
+
+export default schema;

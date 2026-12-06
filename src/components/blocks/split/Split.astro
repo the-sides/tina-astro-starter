@@ -1,14 +1,14 @@
 ---
 import { tinaField } from '@tinacms/astro/tina-field';
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
-import Section from '../ui/Section.astro';
-import { mdxComponents } from '../mdx/components';
-import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
-import { cn } from '../../lib/cn';
-import type { SplitBlock } from '../../lib/data';
+import Section from '../../ui/Section.astro';
+import { mdxComponents } from '../../mdx/components';
+import Button from '../../ui/Button.astro';
+import Icon from '../../ui/Icon.astro';
+import { cn } from '../../../lib/cn';
+import type { BlockOf } from '../../../lib/data';
 
-interface Props { data: SplitBlock }
+interface Props { data: BlockOf<'split'> }
 
 const { data } = Astro.props;
 const actions = (data.actions ?? []).filter(a => a !== null);

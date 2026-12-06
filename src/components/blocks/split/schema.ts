@@ -1,7 +1,6 @@
 import type { Template } from 'tinacms';
-import type { Action } from '../../lib/data';
 
-export const splitBlockSchema: Template = {
+const schema: Template = {
 	name: 'split',
 	label: 'Split (Text + Image)',
 	fields: [
@@ -17,7 +16,7 @@ export const splitBlockSchema: Template = {
 		{ type: 'boolean', label: 'Image on left', name: 'reverse' },
 		{
 			type: 'object', label: 'Actions', name: 'actions', list: true,
-			ui: { defaultItem: { label: 'Learn more', type: 'button', link: '/' }, itemProps: (i: Action) => ({ label: i.label ?? '' }) },
+			ui: { defaultItem: { label: 'Learn more', type: 'button', link: '/' }, itemProps: (i) => ({ label: i.label ?? '' }) },
 			fields: [
 				{ type: 'string', label: 'Label', name: 'label' },
 				{ type: 'string', label: 'Type', name: 'type', options: [{ label: 'Button', value: 'button' }, { label: 'Link', value: 'link' }] },
@@ -33,3 +32,5 @@ export const splitBlockSchema: Template = {
 		},
 	},
 };
+
+export default schema;
