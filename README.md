@@ -143,16 +143,17 @@ Then restart `npm run dev` and edit the two files it creates.
 
 ### Pick a host
 
-Both are free. Pick one:
+Both are free. **Cloudflare is the one to pick** unless you have a reason not to:
 
-| | **Vercel** | **Cloudflare** |
+| | **Cloudflare** (recommended) | **Vercel** |
 |---|---|---|
-| Business sites allowed on the free plan? | ❌ No (personal/non-commercial only) | ✅ Yes |
-| An editor save goes live in… | ~1 minute | ~1–3 minutes (the site rebuilds) |
-| Live preview while editing | ✅ | ✅ (see the note below) |
-| One-click button | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fthe-sides%2Ftina-astro-starter&project-name=cena&repository-name=cena) | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/the-sides/tina-astro-starter) |
+| Business sites allowed on the free plan? | ✅ Yes | ❌ No (personal/non-commercial only) |
+| An editor save goes live in… | ~1–3 minutes (the site rebuilds) | ~1 minute |
+| Live preview while editing | ✅ (see the note below) | ✅ |
+| One-click button | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/the-sides/tina-astro-starter) | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fthe-sides%2Ftina-astro-starter&project-name=cena&repository-name=cena) |
 
-**Not sure? Personal site → Vercel. Business site → Cloudflare.**
+**Pick Vercel only for a personal site where edits going live in ~1 minute
+instead of ~2 matters to you.**
 
 > [!NOTE]
 > The buttons copy this project into **your own GitHub account** and put it
@@ -163,8 +164,8 @@ Both are free. Pick one:
 
 1. **Click a button above** and follow the host's sign-up steps. (If you
    already have your own copy on GitHub, import it at the host instead:
-   Vercel → **Add New → Project**; Cloudflare → **Workers & Pages → Create →
-   Import a repository**.)
+   Cloudflare → **Workers & Pages → Create → Import a repository**;
+   Vercel → **Add New → Project**.)
 2. **Set up TinaCloud** (the online editor's login and save button):
    1. Create a free project at [app.tina.io](https://app.tina.io) and
       connect it to **your** GitHub copy of the site.
@@ -177,18 +178,18 @@ Both are free. Pick one:
    | `TINA_TOKEN` | The token from TinaCloud |
    | `SITE_URL` | Your site's address, e.g. `https://example.com` (fill in after step 5) |
 
-   - **Vercel:** project → **Settings → Environment Variables**.
    - **Cloudflare:** Worker → **Settings → Build → Build variables and
      secrets**. ⚠️ Not the "Variables and Secrets" box higher up the page:
      those only reach the running site, and these values are needed while
      it *builds*.
+   - **Vercel:** project → **Settings → Environment Variables**.
 4. **Redeploy** so the values take effect:
-   - **Vercel:** **Deployments** → **⋯** on the newest one → **Redeploy**.
    - **Cloudflare:** **Deployments** → **⋯** next to the newest build →
      **Retry build**.
+   - **Vercel:** **Deployments** → **⋯** on the newest one → **Redeploy**.
 5. **Add your domain:**
-   - **Vercel:** **Settings → Domains**.
    - **Cloudflare:** **Settings → Domains & Routes → Add → Custom domain**.
+   - **Vercel:** **Settings → Domains**.
 
    Then set `SITE_URL` to it (step 3), and add it to your TinaCloud
    project's site URLs so `/admin` works there.
