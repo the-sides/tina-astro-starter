@@ -196,6 +196,11 @@ Both are free. Pick one:
 From then on, **every save in the editor goes live by itself** (see the
 table above for how fast). Nobody has to redeploy anything.
 
+On Cloudflare, a **brand-new page** shows "Lost in space" in the editor's
+preview until its first rebuild finishes. The editor says so, links to the
+page's form so you can keep working, and refreshes the preview by itself
+when the page is ready.
+
 > [!NOTE]
 > **Cloudflare's free plan gives each request 10 ms of computer time.** The
 > public site never comes close (its pages are built ahead of time). The

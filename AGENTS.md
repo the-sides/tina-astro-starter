@@ -203,7 +203,9 @@ agree. `npm run new-block` handles it. Multi-word names are camelCase
 - **Cloudflare:** the same three go in **Settings → Build → Build variables
   and secrets**, *not* the runtime "Variables and Secrets" (pages are
   prebuilt, so they're needed at build time). Edits go live after the
-  rebuild (~1–3 min). Branch comes from `WORKERS_CI_BRANCH`
+  rebuild (~1–3 min). Until then a *new* page is a 404, so `404.astro`
+  shows an editor-only note (only when framed by `/admin`) linking to the
+  page's form and reloads itself once the page exists. Branch comes from `WORKERS_CI_BRANCH`
   (`tina/config.ts`). Settings in `wrangler.jsonc` (`nodejs_compat` is
   required: the live-preview route uses `node:async_hooks`).
 - **Cloudflare free = 10 ms CPU per request.** Prebuilt pages are served as
